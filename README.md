@@ -24,6 +24,8 @@
 4. 只把正版 `Balatro.exe` 复制到 `Ports/BalatroDual/gamedata/Balatro.exe`。
 5. 从 Ports 菜单启动 **Balatro for RGDSplus**。首次启动会离线校验本体并生成适配缓存，期间请勿断电或拔卡。
 
+包内已包含 Ports 菜单封面 `Ports/media/box/Balatro for RGDSplus.png`，解压后列表即显示封面，无需手动配图。
+
 目录结构：
 
 ```text
