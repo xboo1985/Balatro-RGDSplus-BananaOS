@@ -1,0 +1,6 @@
+# Preserve the exact bytes of installer payloads and checksums.
+# Windows git otherwise rewrites LF to CRLF on checkout and invalidates hashes.
+* -text
+*.bin binary
+*.png binary
+*.sha256 -text
