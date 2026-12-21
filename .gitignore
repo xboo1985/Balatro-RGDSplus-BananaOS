@@ -1,0 +1,18 @@
+# 正版游戏本体与派生产物：绝不入库
+Balatro.exe
+*.exe
+ports/BalatroDual/gamedata/*.exe
+ports/BalatroDual/cache/
+ports/BalatroDual/saves/
+ports/BalatroDual/logs/
+
+# 安装包作为 Release 资产上传，不放在仓库树内
+*.zip
+*.sha256.zip
+
+# 本机运行痕迹
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
