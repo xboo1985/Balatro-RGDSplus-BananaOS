@@ -9,7 +9,7 @@
 | 机型 | 单屏 / 合成窗口 | `RGDS_BOARD` | 缩放 `S` | 手柄映射 | 验证状态 |
 |---|---|---|---|---|---|
 | Anbernic RG DS | 640×480 ×2 / 1280×480 | `rgds` | `0.625` | `BANANA_PAD_MAPPING`（保留真实右摇杆） | 静态适配 + 离线全量校验 + 虚拟机真实 LÖVE 运行；**尚待真机验收** |
-| Anbernic RG DS Plus | 1024×768 ×2 / 2048×768 | `rgds-plus`（默认） | `1.0` | `BANANA_PAD_MAPPING_ONE_STICK`（屏蔽空闲 ABS_RX/ABS_RY） | 真机两轮稳定性验证（v0.2 基线）+ 离线全量校验 + 虚拟机真实 LÖVE 运行 |
+| Anbernic RG DS Plus | 1024×768 ×2 / 2048×768 | `rgds-plus`（默认） | `1.0` | `BANANA_PAD_MAPPING_ONE_STICK`（屏蔽空闲 ABS_RX/ABS_RY） | **v0.3 真机 286 s 通过**（此前 v0.2 两轮 198 s + 65 s）+ 离线全量校验 + 虚拟机真实 LÖVE 运行 |
 
 | 项 | 值 |
 |---|---|
@@ -77,7 +77,7 @@ Lua 补丁载荷（v0.3 新增，按 SHA-256 寻址）：
 - **离线校验**：`CHECKSUMS.sha256` 53/53；正版 `Balatro.exe` 生成 312/312 文件逐项一致；Lua 括号/语法平衡。
 - **QEMU aarch64（BananaOS 7.2.7-banana 内核）**：双板型 `launch.sh` 诊断正确（`rgds panel=640x480 window=1280x480`、`rgds-plus panel=1024x768 window=2048x768`，`pad_background_events=1 pad_config=set rumble_skip=1 rumble_sysfs=untouched`）。QEMU virtio GPU 无真实双 DSI，补丁 SDL2 报 `two panels not found` 属预期。
 - **Ubuntu 虚拟机 + Xvfb + 真实 LÖVE 引擎**：RG DS `drawable 1280 480`、`physical 1280x480 scale 0.625`、37.5 fps / 86 drawcalls；RG DS Plus `drawable 2048 768`、`physical 2048x768 scale 1`、32.4 fps / 87 drawcalls；均零 Lua 报错。
-- **真机已验证**：RG DS Plus 稳定性（v0.2 基线，198 s + 65 s，`love_exit_rc=0`，零卡死、零长震）。
+- **真机已验证**：RG DS Plus 上运行 v0.3 正式包 286 s（2026-12-23 19:15:59 → 19:20:45，`love_exit_rc=0`，MENU → BLIND_SELECT → 打牌 → SHOP → PLAY_TAROT → MENU，106 次 native 输入事件、27 组 perf/input、平均 43.8 fps、零 Lua 错误、零卡死、零长震、`rumble_enable=1` 未写、pstore 空）；此前 v0.2 基线两轮 198 s + 65 s 亦全过。
 - **尚未覆盖**：RG DS 真机双 DSI offscreen 呈现、下屏触摸、真实手柄串键/震动与长时稳定性。**RG DS 首装请在可随时断电重启的环境完成，并按 `logs/` 核对 `board=rgds` / `scale=0.625`。**
 
 完整取证见 [`docs/Balatro_双机适配与虚拟机验证_v0.3.md`](docs/Balatro_双机适配与虚拟机验证_v0.3.md) 与 [`docs/BananaOS_双屏移植方案.md`](docs/BananaOS_双屏移植方案.md)。

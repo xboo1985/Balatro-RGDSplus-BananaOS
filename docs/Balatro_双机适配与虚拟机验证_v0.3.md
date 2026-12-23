@@ -86,7 +86,23 @@ export BALATRO_PM_SKIP_RUMBLE=1
 
 虚拟机**不能**覆盖：真机双 DSI offscreen 呈现、下屏物理触摸、真实手柄串键与震动、长时稳定性。
 
-- RG DS Plus：v0.2 基线已通过两轮真机（198 s + 65 s，`love_exit_rc=0`，零卡死、零长震）；v0.3 保留了相同的启动层安全开关。
+### 4.4 RG DS Plus 真机验证（v0.3 正式包，2026-12-23）
+
+从 Ports 菜单启动（SSH 经 `run-port` 会因固件 DRM master 限制报 `SDL_BANANA_PANELS: can't show a buffer (no DRM master?)`，属预期，必须从菜单启动）：
+
+| 判据 | 结果 |
+|---|---|
+| 会话 | `logs/20261223-191559-1232.log`，19:15:59 → **19:20:45（286 s）** |
+| 启动层 | `board=rgds-plus panel=1024x768 window=2048x768`、`pad_background_events=1 pad_config=set rumble_skip=1 rumble_sysfs=untouched` |
+| 安装器 | `status=installed build=401f43a0…`，`ready.txt` 一致 |
+| 渲染 | `drawable 2048 768`、`physical 2048x768 scale 1`，27 组 perf/input，平均 43.8 fps（峰值 51.7）、VmHWM 312 MB |
+| 交互流程 | 106 次 native 输入事件；MENU → BLIND_SELECT → 打牌 → SHOP → PLAY_TAROT → MENU |
+| 退出 | **`love_exit_rc=0`**，无 crash / lua-error（0 错误） |
+| 内核/震动 | `rumble_enable=1` 全程未写、无长震、SSH 全程可达、pstore 空、无 panic；sysctl 已 arm |
+| 包完整性 | 53/53 OK、0 FAILED；正版 EXE `0d75fe16…93f47` 未变 |
+
+此前 v0.2 基线已通过两轮真机（198 s + 65 s，`love_exit_rc=0`，零卡死、零长震）；v0.3 保留了相同的启动层安全开关并补齐动态视口缩放。
+
 - RG DS：**仅完成静态适配、离线全量校验与虚拟机渲染验证，尚未真机验收**。首装请检查启动日志中 `board=rgds` / `panel=640x480` / `window=1280x480`，运行日志中 `physical 1280x480 scale 0.625`，并保留可随时硬重启的条件。
 
 ## 5. 发布元数据

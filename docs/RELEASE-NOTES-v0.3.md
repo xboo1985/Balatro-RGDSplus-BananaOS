@@ -24,7 +24,7 @@
 - 离线：`CHECKSUMS.sha256` 53/53、312/312 安装器 materialize、Lua 语法平衡、ZIP 67 条目、SHA-256 `e02e843c…1c03b9` 全部通过。
 - QEMU aarch64 双板型 `launch.sh` 诊断：`rgds panel=640x480 window=1280x480`、`rgds-plus panel=1024x768 window=2048x768`；`pad_background_events=1 pad_config=set rumble_skip=1 rumble_sysfs=untouched`。
 - Ubuntu 虚拟机真实 LÖVE 引擎：RG DS `drawable 1280 480` / `physical 1280x480 scale 0.625` / 37.5 fps / 86 drawcalls；RG DS Plus `drawable 2048 768` / `physical 2048x768 scale 1` / 32.4 fps / 87 drawcalls；均零 Lua 报错。
-- 真机：RG DS Plus 已通过 v0.2 基线两轮稳定性（198 s + 65 s，`love_exit_rc=0`，零卡死、零长震）；**RG DS 尚未真机验收**，仅完成静态适配、离线全量校验与虚拟机验证。详情见 `docs/Balatro_双机适配与虚拟机验证_v0.3.md`。
+- 真机：RG DS Plus 已通过 **v0.3 正式包 286 s 实测**（19:15:59 → 19:20:45，`love_exit_rc=0`，`physical 2048x768 scale 1`，106 次输入事件、平均 43.8 fps、零 Lua 错误、零卡死、零长震、`rumble_enable=1` 未写、pstore 空）；此前 v0.2 基线两轮 198 s + 65 s 亦全过。**RG DS 尚未真机验收**，仅完成静态适配、离线全量校验与虚拟机验证。详情见 `docs/Balatro_双机适配与虚拟机验证_v0.3.md`。
 
 ### 许可
 
