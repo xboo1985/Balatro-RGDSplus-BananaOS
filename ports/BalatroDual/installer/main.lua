@@ -43,7 +43,11 @@ end
 
 local function show()
     if testing or visible then return end
-    local ok, err = love.window.setMode(2048, 768, {
+    -- Match the physical two-panel window on both RG DS (1280x480) and
+    -- RG DS Plus (2048x768); the draw code already uses getDimensions()/2.
+    local panel_w = tonumber(os.getenv("RGDS_PANEL_W")) or 1024
+    local panel_h = tonumber(os.getenv("RGDS_PANEL_H")) or 768
+    local ok, err = love.window.setMode(panel_w * 2, panel_h, {
         fullscreen = false, borderless = true, resizable = false, vsync = 1,
     })
     if not ok then error("Cannot open installer display: " .. tostring(err), 0) end

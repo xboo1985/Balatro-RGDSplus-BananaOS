@@ -5,8 +5,12 @@ function love.conf(t)
     upstream_conf(t)
     t.window.title = "Balatro for RGDSplus"
     t.identity = "balatro-dual"
-    t.window.width = 2048
-    t.window.height = 768
+    -- Dual-model window: RG DS 640x480 x2, RG DS Plus 1024x768 x2.
+    -- The adapter keeps its 1024x768 logical viewport and scales to fit.
+    local panel_w = tonumber(os.getenv("RGDS_PANEL_W")) or 1024
+    local panel_h = tonumber(os.getenv("RGDS_PANEL_H")) or 768
+    t.window.width = panel_w * 2
+    t.window.height = panel_h
     t.window.fullscreen = false
     t.window.fullscreentype = "desktop"
     t.window.display = tonumber(os.getenv("BALATRO_RGDS_DISPLAY")) or 1

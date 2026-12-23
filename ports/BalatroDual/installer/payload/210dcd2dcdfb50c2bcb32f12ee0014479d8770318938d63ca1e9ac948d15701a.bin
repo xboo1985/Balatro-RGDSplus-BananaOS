@@ -12,6 +12,12 @@ local input = require("rgds_input")
 local crash = require("rgds_crash")
 local actual_dimensions = love.graphics.getDimensions
 local set_mode, update_mode = love.window.setMode, love.window.updateMode
+-- Physical window comes from BananaOS's two panels (1280x480 on RG DS,
+-- 2048x768 on RG DS Plus). The game logic stays at W x H per screen and is
+-- scaled by S into the physical viewport; both models are 4:3 (S=0.625 / 1.0).
+local phys_w, phys_h = actual_dimensions()
+local S = (phys_w / 2) / W
+RGDS.scale, RGDS.phys_w, RGDS.phys_h = S, phys_w, phys_h
 local pending_capture
 local boot_captured=false
 local menu_ready_since
@@ -40,10 +46,10 @@ local function flags(source)
     return result
 end
 function love.window.setMode(_, _, options)
-    return set_mode(W*2, H, flags(options))
+    return set_mode(phys_w, phys_h, flags(options))
 end
 function love.window.updateMode(_, _, options)
-    return update_mode(W*2, H, flags(options))
+    return update_mode(phys_w, phys_h, flags(options))
 end
 
 function D.hidden(object, depth)
@@ -154,8 +160,9 @@ function D.route(object)
         love.graphics.setScissor()
     else
         local x = (D.screen-1)*W
-        love.graphics.setScissor(x, 0, W, H)
-        love.graphics.translate(x, 0)
+        love.graphics.setScissor(x*S, 0, W*S, H*S)
+        love.graphics.translate(x*S, 0)
+        love.graphics.scale(S)
     end
 end
 
@@ -278,8 +285,9 @@ function D.install()
         local previous = D.screen
         love.graphics.push("all")
         love.graphics.origin()
-        love.graphics.setScissor((screen-1)*W,0,W,H)
-        love.graphics.translate((screen-1)*W,0)
+        love.graphics.setScissor((screen-1)*W*S,0,W*S,H*S)
+        love.graphics.translate((screen-1)*W*S,0)
+        love.graphics.scale(S)
         self:translate_container()
         local scale = G.TILESIZE*G.TILESCALE
         love.graphics.translate((x-self.VT.x)*scale,(y-self.VT.y)*scale)
@@ -354,7 +362,8 @@ function D.install()
             local stats = last_stats
             log("perf", "fps", frame_count/math.max(now-last_report,0.001),
                 "lua_mb", collectgarbage("count")/1024,
-                "texture_mb", (stats.texturememory or 0)/1048576, "drawcalls", stats.drawcalls)
+                "texture_mb", (stats.texturememory or 0)/1048576, "drawcalls", stats.drawcalls,
+                "physical", phys_w .. "x" .. phys_h, "scale", S)
             log("input", "native-events", input.touch_events,
                 "contacts", #love.touch.getTouches(), "down", input.down,
                 "queued", #input.events, "focus", love.window.hasFocus(),

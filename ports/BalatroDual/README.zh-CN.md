@@ -17,8 +17,12 @@ GitHub 自动生成的 “Source code” ZIP 是仓库快照，不是直接解�
 
 ## 安装
 
-适用范围：目前验证的 **RGDSplus、双 1024×768 屏幕、gt9xx 触屏、
-Linux/Wayland 固件环境**。不保证适用于其他机型或固件。
+适用范围：**Anbernic RG DS（双 640×480）与 RG DS Plus（双 1024×768）**，
+BananaOS 0.8.1、gt9xx 触屏。启动时按 `/usr/libexec/banana/board` 自动识别机型：
+窗口尺寸 1280×480 / 2048×768，游戏逻辑视口固定 1024×768 并等比缩放（0.625 / 1.0）；
+RG DS 保留真实右摇杆，RG DS Plus 屏蔽空闲的 ABS_RX/ABS_RY。
+RG DS Plus 已通过真机验证；RG DS 为静态适配与离线全量校验，尚待真机验收。
+不保证适用于其他机型或固件。
 
 目前支持已验证的正版 PC 本体：
 `1.0.1o-FULL / 1.0.1o / PROD_PC_Console`。

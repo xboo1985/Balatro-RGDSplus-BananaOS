@@ -1,6 +1,9 @@
 -- Native touch has its own coordinates; pointer gestures use one owner.
 local I = {events={},down=false,source=nil,touch_id=nil,touch_events=0,evdev_events=0}
 local W,H = 1024,768
+-- SDL reports physical window coordinates; the display adapter scales the
+-- 1024x768 logical viewport into the physical one (0.625 on RG DS, 1 on Plus).
+local S = RGDS and RGDS.scale or 1
 local testing = false
 local raw_position, raw_set_position, raw_is_down
 local press, release, moved
@@ -110,9 +113,9 @@ function I.install()
     function love.mouse.getPosition()
         if I.source and I.x then return I.x,I.y end
         local x,y=raw_position()
-        return x-W,y
+        return (x-W)/S,y/S
     end
-    function love.mouse.setPosition(x,y) return raw_set_position(x+W,y) end
+    function love.mouse.setPosition(x,y) return raw_set_position(x*S+W,y*S) end
     function love.mouse.isDown(...)
         if I.source then
             for _,button in ipairs({...}) do if button==1 then return I.down end end
@@ -121,21 +124,25 @@ function I.install()
         return raw_is_down(...)
     end
     function love.mousepressed(x,y,button,istouch)
+        x,y=x/S,y/S
         trace("mouse-down",x,y,button,istouch)
         if istouch or I.touch_id or I.owner=="evdev" then return end
         I.pointer("down",x-W,y,"mouse",button)
     end
     function love.mousemoved(x,y,dx,dy,istouch)
+        x,y,dx,dy=x/S,y/S,dx/S,dy/S
         if istouch or I.touch_id or I.owner=="evdev" then return end
         if I.owner=="mouse" then I.pointer("move",x-W,y,"mouse"); return end
         I.source=nil
         return moved(x-W,y,dx,dy,false)
     end
     function love.mousereleased(x,y,button,istouch)
+        x,y=x/S,y/S
         if istouch or I.touch_id then return end
         I.pointer("up",x-W,y,"mouse",button)
     end
     function love.touchpressed(id,x,y)
+        x,y=x/S,y/S
         I.touch_events=I.touch_events+1
         trace("touch-raw",tostring(id),x,y)
         if I.evdev then return end
@@ -150,6 +157,7 @@ function I.install()
         I.pointer("down",x-I.touch_origin,y,"touch")
     end
     function love.touchmoved(id,x,y)
+        x,y=x/S,y/S
         if I.evdev then return end
         if id~=I.touch_id then return end
         I.touch_events=I.touch_events+1
@@ -157,6 +165,7 @@ function I.install()
         I.pointer("move",x-I.touch_origin,y,"touch")
     end
     function love.touchreleased(id,x,y)
+        x,y=x/S,y/S
         if I.evdev then return end
         if id~=I.touch_id then return end
         I.touch_events=I.touch_events+1

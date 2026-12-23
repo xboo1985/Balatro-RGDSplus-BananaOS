@@ -20,6 +20,17 @@ if [ "$BANANA_PORT" = 1 ]; then
     export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run}"
     export SDL_VIDEODRIVER=offscreen
     export SDL_BANANA_PANELS=side
+    # Dual-model panel geometry: RG DS is 640x480 x2 (1280x480 combined),
+    # RG DS Plus is 1024x768 x2 (2048x768 combined). Both are 4:3, ratio 0.625.
+    # The game adapter keeps its 1024x768 logical viewport and scales to the
+    # physical window; these variables are the single source of truth.
+    RGDS_BOARD=$(/usr/libexec/banana/board 2>/dev/null || true)
+    export RGDS_BOARD
+    if [ "$RGDS_BOARD" = rgds ]; then
+        export RGDS_PANEL_W=640 RGDS_PANEL_H=480
+    else
+        export RGDS_PANEL_W=1024 RGDS_PANEL_H=768
+    fi
     export SDL_AUDIODRIVER=alsa
     export ALSOFT_DRIVERS=alsa
     # SDL synthesizes lower-panel touch as SDL touch/mouse events. Leave evdev
@@ -44,7 +55,9 @@ if [ "$BANANA_PORT" = 1 ]; then
     # `set -u`.
     BANANA_MOD=/usr/share/banana/portmaster/mod_BananaOS.txt
     if [ -r "$BANANA_MOD" ]; then
-        if [ "$(/usr/libexec/banana/board 2>/dev/null)" = rgds-plus ]; then
+        # Plus has no real right stick (ADC mux empty channels); the original
+        # RG DS does, so it must keep rightx/righty.
+        if [ "$RGDS_BOARD" = rgds-plus ]; then
             BANANA_PAD_KEY=BANANA_PAD_MAPPING_ONE_STICK
         else
             BANANA_PAD_KEY=BANANA_PAD_MAPPING
@@ -92,6 +105,9 @@ if [ -n "${SDL_GAMECONTROLLERCONFIG:-}" ]; then PAD_STATE=set; else PAD_STATE=un
 printf '[launcher] pad_background_events=%s pad_config=%s pad_guid=%s rumble_skip=%s rumble_sysfs=untouched\n' \
     "${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-unset}" "$PAD_STATE" \
     "${BANANA_PAD_GUID:-none}" "${BALATRO_PM_SKIP_RUMBLE:-unset}"
+printf '[launcher] board=%s panel=%sx%s window=%sx%s\n' \
+    "${RGDS_BOARD:-unknown}" "${RGDS_PANEL_W:-1024}" "${RGDS_PANEL_H:-768}" \
+    "$(( ${RGDS_PANEL_W:-1024} * 2 ))" "${RGDS_PANEL_H:-768}"
 printf '[launcher] firmware='
 uname -a
 cat "$APP_DIR/build-manifest.json"
